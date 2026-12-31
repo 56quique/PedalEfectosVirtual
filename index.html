@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSound · Pedalera virtual</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0d0e11;
+  --tolex:#17181b;
+  --faceplate:#202226;
+  --silver:#d9dde3;
+  --chrome:#f4f6f9;
+  --text:#f3f4f6;
+  --muted:#a1a7b3;
+  --led-red:#ff2e22;
+  --led-off:#380c0c;
+  --rubber:#232529;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  padding:26px 16px 48px;
+  color:var(--text);
+  font-family:"Oswald","Arial Narrow",sans-serif;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%,#262930 0%,transparent 70%),
+    repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 4px),
+    var(--bg);
+}
+
+main{
+  max-width:1020px;
+  margin:auto;
+}
+
+:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+
+button,select,input{
+  font-family:"Oswald","Arial Narrow",sans-serif;
+}
+
+/* ===== CABEZAL ESTILO AMPLIFICADOR BLACKFACE / FRONTMAN ===== */
+#cabezal{
+  position:relative;
+  border-radius:16px;
+  padding:14px;
+  /* Textura Tolex negro granulada */
+  background:
+    radial-gradient(#ffffff09 1px,transparent 1px) 0 0 / 5px 5px,
+    radial-gradient(#00000055 1px,transparent 1px) 2px 2px / 5px 5px,
+    linear-gradient(180deg,#222428 0%,#121316 100%);
+  border:2px solid #2d3036;
+  box-shadow:
+    0 24px 55px #000d,
+    0 6px 0 #070809,
+    inset 0 1px 0 #ffffff22;
+}
+
+/* Esquineras cromadas inferiores estilo Fender */
+#cabezal::before,#cabezal::after{
+  content:"";
+  position:absolute;
+  bottom:-2px;
+  width:38px;
+  height:38px;
+  pointer-events:none;
+  background:linear-gradient(135deg,#ffffff 0%,#aeb4be 45%,#686e78 70%,#e2e6ec 100%);
+  box-shadow:0 3px 8px #000c,inset 0 1px 1px #fff;
+  z-index:2;
+}
+#cabezal::before{
+  left:-2px;
+  border-radius:0 16px 0 14px;
+  clip-path:polygon(0 0,32% 0,100% 68%,100% 100%,0 100%);
+}
+#cabezal::after{
+  right:-2px;
+  border-radius:16px 0 14px 0;
+  clip-path:polygon(68% 0,100% 0,100% 100%,0 100%,0 68%);
+}
+
+/* Panel frontal metálico oscuro con ribete plateado */
+.panel-amp{
+  position:relative;
+  border-radius:10px;
+  padding:14px 18px 16px;
+  background:
+    repeating-linear-gradient(90deg,#ffffff04 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#2a2d33 0%,#191b1f 55%,#141518 100%);
+  border:3px solid #cfd4dc;
+  box-shadow:
+    inset 0 2px 6px #000c,
+    inset 0 0 0 1px #4b5059,
+    0 4px 12px #000a;
+}
+
+.fila{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding-bottom:10px;
+  border-bottom:1px solid #ffffff1c;
+}
+
+/* Joya piloto roja estilo Fender */
+#piloto{
+  width:18px;
+  height:18px;
+  flex:none;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#6e1c1c,#260707 75%);
+  border:3px solid #c5cad3;
+  box-shadow:inset 0 2px 3px #000c,0 2px 4px #0009;
+  transition:all .25s ease;
+}
+
+.vivo #piloto{
+  background:radial-gradient(circle at 35% 30%,#ffb3ad,#ff2a1f 55%,#8f0b04 95%);
+  border-color:#f2f5fa;
+  box-shadow:
+    0 0 14px 4px #ff2e22dd,
+    0 0 32px 8px #ff2e2266,
+    inset 0 1px 2px #fff;
+}
+
+.fila h1{
+  flex:1;
+  margin:0;
+  font:italic 700 2.1rem Georgia,"Times New Roman",serif;
+  letter-spacing:1px;
+  color:#f5f7fa;
+  text-shadow:
+    0 2px 0 #111,
+    0 4px 10px #000c;
+}
+
+.fila h1 em{
+  font-style:italic;
+  color:#d9dde3;
+  font-weight:700;
+}
+
+#tuerca{
+  width:40px;
+  height:40px;
+  border-radius:8px;
+  border:1px solid #8c929c;
+  background:linear-gradient(180deg,#3a3e46,#1f2227);
+  color:#e5e8ee;
+  font-size:1.3rem;
+  cursor:pointer;
+  box-shadow:0 3px 6px #0009,inset 0 1px 0 #ffffff2a;
+  transition:all .2s ease;
+}
+
+#tuerca:hover{
+  border-color:#fff;
+  color:#fff;
+}
+
+.mandos{
+  display:flex;
+  flex-wrap:wrap;
+  gap:22px;
+  align-items:center;
+  justify-content:space-between;
+  margin:14px 0 12px;
+}
+
+#generales{
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  justify-content:center;
+  flex:1;
+}
+
+/* Interruptor Rocker POWER rectangular estilo Fender */
+#encender{
+  position:relative;
+  width:56px;
+  height:74px;
+  padding:0;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:1.45rem;
+  color:#9ca3af;
+  border:4px solid #101114;
+  outline:2px solid #8b919c;
+  background:linear-gradient(180deg,#15171a 0%,#2b2e34 48%,#1b1d21 52%,#343840 100%);
+  box-shadow:
+    0 6px 14px #000c,
+    inset 0 2px 3px #ffffff22,
+    inset 0 -4px 8px #000c;
+  transition:all .15s ease;
+}
+
+#encender:hover{
+  color:#fff;
+  outline-color:#fff;
+}
+
+#encender:active{
+  transform:scale(.97);
+}
+
+.vivo #encender{
+  color:#fff;
+  background:linear-gradient(180deg,#353942 0%,#1d1f24 48%,#2a2d34 52%,#141619 100%);
+  outline-color:#ff4b3e;
+  box-shadow:
+    0 0 16px #ff2e2266,
+    0 6px 14px #000c,
+    inset 0 4px 8px #000c,
+    inset 0 -2px 3px #ffffff2a;
+}
+
+/* ===== VÚMETROS DE SEÑAL ===== */
+.vu{
+  position:relative;
+  height:8px;
+  margin:6px 0;
+  border-radius:3px;
+  overflow:hidden;
+  border:1px solid #000e;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 6px,#0009 6px 8px),
+    linear-gradient(90deg,#1fd97a 0 68%,#ffb300 68% 88%,#ff2e22 88%);
+  box-shadow:inset 0 1px 3px #000c;
+}
+
+.vu b{
+  position:absolute;
+  top:0;
+  bottom:0;
+  right:0;
+  width:100%;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 6px,#0009 6px 8px),
+    #181a1e;
+  transition:width .05s linear;
+}
+
+.vu.satura{
+  box-shadow:0 0 12px 2px #ff2e22bb;
+}
+
+/* ===== REJILLA DE ALTAVOZ INFERIOR (GRILL CLOTH FENDER) ===== */
+.rejilla{
+  margin-top:12px;
+  height:26px;
+  border-radius:6px;
+  border:2px solid #9da3ae;
+  background:
+    repeating-linear-gradient(90deg,#d8dde6 0 2px,#3b3f47 2px 5px,#8c929c 5px 6px),
+    repeating-linear-gradient(0deg,#e5e9f0 0 2px,#2b2e34 2px 5px);
+  background-blend-mode:multiply;
+  box-shadow:inset 0 3px 8px #000c;
+}
+
+/* ===== AJUSTES ===== */
+.ajustes{
+  display:grid;
+  gap:10px;
+  margin-top:12px;
+  padding:12px;
+  border-radius:8px;
+  background:#111317;
+  border:1px solid #ffffff1c;
+}
+
+.ajustes[hidden],#estado:empty{display:none}
+
+.ajustes label{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  font-size:.88rem;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+.ajustes select,.ajustes input[type="file"]{
+  padding:7px 10px;
+  border-radius:6px;
+  border:1px solid #6b7280;
+  background:#1b1e24;
+  color:#fff;
+  max-width:100%;
+  font-family:"Share Tech Mono",monospace;
+  font-size:.82rem;
+}
+
+#estado{
+  margin:10px 0 0;
+  color:#ff8a80;
+  font-family:"Share Tech Mono",monospace;
+  font-size:.82rem;
+}
+
+/* ===== PERILLAS ESTILO FENDER / BOSS (CON CENTRO PLATEADO Y FALDÓN NUMERADO) ===== */
+.perillas{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:14px;
+  flex:1;
+}
+
+.control{
+  width:98px;
+  text-align:center;
+  font-size:.82rem;
+  font-weight:600;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:#f3f4f6;
+  text-shadow:0 1px 2px #000c;
+}
+
+.dial{
+  width:84px;
+  height:84px;
+  margin:4px auto 6px;
+  position:relative;
+  display:grid;
+  place-items:center;
+}
+
+/* Marcas graduadas alrededor de la perilla */
+.dial::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:repeating-conic-gradient(from 225deg,#ffffffdd 0 2deg,transparent 2deg 27deg);
+  -webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);
+  mask:radial-gradient(circle,transparent 33px,#000 34px);
+  clip-path:polygon(50% 50%,0 100%,0 0,100% 0,100% 100%);
+  opacity:.9;
+}
+
+.perilla{
+  width:62px;
+  height:62px;
+  border-radius:50%;
+  cursor:ns-resize;
+  touch-action:none;
+  position:relative;
+  /* Faldón estriado negro + tapa superior de aluminio cepillado */
+  background:
+    radial-gradient(circle at 50% 50%,
+      #f8fafc 0%,
+      #cfd4dc 34%,
+      #8b919c 45%,
+      #141518 47%,
+      #262930 78%,
+      #0d0e10 100%),
+    repeating-conic-gradient(#111 0 6deg,#383c44 6deg 12deg);
+  border:2px solid #2b2e36;
+  box-shadow:
+    0 6px 12px #000c,
+    0 0 0 1px #ffffff33,
+    inset 0 1px 2px #fff;
+}
+
+/* Línea indicadora blanca estilo Fender/Boss */
+.perilla::after{
+  content:"";
+  position:absolute;
+  left:calc(50% - 2px);
+  top:2px;
+  width:4px;
+  height:22px;
+  border-radius:2px;
+  background:#ffffff;
+  box-shadow:0 0 4px #000c;
+  transform-origin:2px 27px;
+  transform:rotate(var(--a));
+}
+
+.celda{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  background:#111317;
+  border:1px solid #ffffff2e;
+  border-radius:5px;
+  padding:2px 6px;
+  color:#f3f4f6;
+  box-shadow:inset 0 2px 4px #000c;
+}
+
+.celda input{
+  width:52px;
+  background:transparent;
+  border:0;
+  color:inherit;
+  font:400 .86rem "Share Tech Mono",monospace;
+  text-align:right;
+  padding:2px;
+  outline:none;
+}
+
+.celda span{
+  font:400 .72rem "Share Tech Mono",monospace;
+  color:#9ca3af;
+}
+
+/* ===== PEDALERA (#tablero) ===== */
+#tablero{
+  position:relative;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:20px 0;
+  margin-top:26px;
+  padding:32px 22px;
+  border-radius:18px;
+  border:2px solid #2d3038;
+  background:
+    repeating-linear-gradient(0deg,#1c1e24 0 3px,#111216 3px 26px),
+    radial-gradient(ellipse at 50% 0%,#23262e,#0e0f12 75%);
+  box-shadow:
+    inset 0 14px 34px #000d,
+    0 20px 45px #000c;
+}
+
+/* Cables patch con fichas jack metálicas */
+#tablero i{
+  position:relative;
+  width:22px;
+  height:6px;
+  background:linear-gradient(180deg,#444852,#18191d);
+  box-shadow:0 3px 5px #000c;
+}
+
+#tablero i::before,#tablero i::after{
+  content:"";
+  position:absolute;
+  top:-5px;
+  width:7px;
+  height:16px;
+  border-radius:2px;
+  background:linear-gradient(180deg,#ffffff,#8d939e 50%,#dce0e6);
+  border:1px solid #222;
+}
+
+#tablero i::before{left:0}
+#tablero i::after{right:0}
+
+.punta{
+  padding:7px 14px;
+  border-radius:6px;
+  border:2px solid #cfd4dc;
+  background:linear-gradient(180deg,#282b32,#14161a);
+  color:#fff;
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  box-shadow:0 4px 10px #000b;
+}
+
+/* ===== MINI PEDALES ESTILO BOSS COMPACT ===== */
+.mini{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  width:104px;
+  min-height:164px;
+  padding:10px 8px 8px;
+  cursor:pointer;
+  color:#141518;
+  border-radius:10px;
+  border:2px solid #00000044;
+  font:700 .88rem "Orbitron","Oswald",sans-serif;
+  letter-spacing:.5px;
+  background:
+    linear-gradient(180deg,#ffffff38 0%,transparent 18%,transparent 85%,#00000033 100%),
+    var(--c);
+  box-shadow:
+    0 12px 20px #000c,
+    0 5px 0 #0008,
+    inset 0 2px 1px #ffffff66;
+  transition:transform .14s ease,box-shadow .14s ease,filter .14s ease;
+}
+
+/* Bisel horizontal característico del chasis BOSS entre perillas y pedal */
+.mini::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:52px;
+  height:4px;
+  background:linear-gradient(180deg,#ffffff55,#00000044);
+  pointer-events:none;
+}
+
+.mini:hover{
+  transform:translateY(-5px);
+  filter:brightness(1.06);
+  box-shadow:
+    0 16px 26px #000d,
+    0 7px 0 #0008,
+    inset 0 2px 1px #ffffff88;
+}
+
+.mini:active{
+  transform:translateY(2px);
+}
+
+/* LED CHECK rojo estilo BOSS */
+.mini .led{
+  width:10px;
+  height:10px;
+  margin-top:2px;
+  border-radius:50%;
+  background:var(--led-off);
+  border:1.5px solid #0008;
+  box-shadow:inset 0 1px 2px #000;
+}
+
+.mini.on .led{
+  background:#ff3b30;
+  border-color:#ffb8b3;
+  box-shadow:0 0 12px 4px #ff2e22ee,0 0 22px 6px #ff2e2277;
+}
+
+.mini .modelo{
+  font:700 .64rem "Share Tech Mono",monospace;
+  letter-spacing:1px;
+  color:#141518cc;
+}
+
+/* Pad pisante rectangular de goma negra estilo BOSS */
+.pisante{
+  width:100%;
+  height:56px;
+  margin-top:auto;
+  border-radius:5px 5px 7px 7px;
+  border:2px solid #111215;
+  background:
+    repeating-linear-gradient(0deg,#2c2f36 0 2px,#1f2126 2px 4px);
+  box-shadow:
+    inset 0 2px 2px #ffffff22,
+    0 3px 0 #0008;
+  position:relative;
+  display:grid;
+  place-items:center;
+}
+
+.pisante::after{
+  content:"ECOSOUND";
+  font:700 .62rem "Oswald",sans-serif;
+  letter-spacing:2px;
+  color:#585e6b;
+  text-shadow:0 1px 0 #000;
+}
+
+/* ===== MODAL (#zoom) ===== */
+#zoom{
+  padding:0;
+  border:0;
+  background:transparent;
+  width:min(94vw,372px);
+  max-height:94vh;
+  color:#fff;
+  overflow:auto;
+}
+
+#zoom[open]{
+  animation:pop .18s ease-out;
+}
+
+@keyframes pop{
+  from{opacity:0;transform:scale(.94) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+#zoom::backdrop{
+  background:#050608cc;
+  backdrop-filter:blur(5px);
+}
+
+#caja{
+  padding:6px 14px 18px;
+}
+
+#cerrar{
+  display:block;
+  margin:0 0 10px auto;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:2px solid #cfd4dc;
+  background:#1d2026;
+  color:#fff;
+  font-size:1.1rem;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+
+#cerrar:hover{
+  background:#fff;
+  color:#111;
+}
+
+/* ===== PEDAL COMPLETO ESTILO BOSS EN MODAL ===== */
+.pedal{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:16px 16px 14px;
+  border-radius:14px;
+  border:2px solid #00000044;
+  color:#141518;
+  background:
+    linear-gradient(180deg,#ffffff3d 0%,transparent 16%,transparent 86%,#00000038 100%),
+    var(--c);
+  box-shadow:
+    0 24px 48px #000d,
+    0 8px 0 #0009,
+    inset 0 2px 2px #ffffff77;
+}
+
+/* Jacks laterales metálicos */
+.pedal::before,.pedal::after{
+  content:"";
+  position:absolute;
+  top:43%;
+  width:11px;
+  height:46px;
+  border-radius:3px;
+  background:linear-gradient(#fff,#686e78 50%,#dfe3e8);
+  border:1px solid #222;
+  box-shadow:0 4px 8px #000b;
+}
+
+.pedal::before{left:-12px}
+.pedal::after{right:-12px}
+
+.pedal .led{
+  position:relative;
+  width:14px;
+  height:14px;
+  margin-top:14px;
+  border-radius:50%;
+  background:var(--led-off);
+  border:2px solid #0008;
+  box-shadow:inset 0 1px 2px #000;
+}
+
+.pedal .led::before{
+  content:"CHECK";
+  position:absolute;
+  top:-17px;
+  left:50%;
+  transform:translateX(-50%);
+  font:700 .66rem "Oswald",sans-serif;
+  letter-spacing:1.5px;
+  color:#141518dd;
+}
+
+.pedal.on .led{
+  background:#ff3b30;
+  border-color:#ffd0cc;
+  box-shadow:0 0 16px 6px #ff2e22ee,0 0 30px 10px #ff2e2266;
+}
+
+.pedal h2{
+  margin:8px 0 12px;
+  letter-spacing:1px;
+  font:700 1.45rem "Orbitron","Oswald",sans-serif;
+  color:#141518;
+  text-shadow:0 1px 0 #ffffff55;
+}
+
+.pedal .control{
+  color:#141518;
+  text-shadow:0 1px 0 #ffffff44;
+}
+
+.pedal .dial::before{
+  background:repeating-conic-gradient(from 225deg,#141518cc 0 2deg,transparent 2deg 27deg);
+}
+
+.pie{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  width:100%;
+  margin-top:16px;
+  padding-top:12px;
+  border-top:3px solid #00000033;
+  box-shadow:inset 0 2px 0 #ffffff44;
+}
+
+.pie button{
+  cursor:pointer;
+  border:1px solid #0006;
+  border-radius:8px;
+  padding:8px 13px;
+  background:#181a1f;
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 3px 6px #0008;
+  transition:all .15s ease;
+}
+
+.pie button:hover{
+  background:#000;
+  border-color:#fff;
+}
+
+/* Pulsador rectangular ancho de goma negra estilo BOSS */
+.pie .sw{
+  flex:1;
+  height:74px;
+  padding:0;
+  border-radius:7px 7px 10px 10px;
+  border:3px solid #101114;
+  background:
+    repeating-linear-gradient(0deg,#2c2f36 0 2px,#1e2025 2px 4px);
+  box-shadow:
+    0 6px 0 #111215,
+    0 10px 18px #000b,
+    inset 0 2px 2px #ffffff26;
+  position:relative;
+}
+
+.pie .sw::after{
+  content:"ECOSOUND";
+  font:700 1rem "Oswald",sans-serif;
+  letter-spacing:4px;
+  color:#606673;
+  text-shadow:0 1px 0 #000;
+}
+
+.pie .sw:active{
+  transform:translateY(4px);
+  box-shadow:0 2px 0 #111215;
+}
+
+.chapa{
+  width:100%;
+  margin-top:14px;
+  padding:7px 10px;
+  text-align:center;
+  border-radius:8px;
+  background:#14161a;
+  border:1px solid #0008;
+  color:#fff;
+  box-shadow:inset 0 1px 4px #000;
+}
+
+.chapa svg{
+  width:100%;
+  height:22px;
+  fill:none;
+  stroke:#f3f4f6;
+  stroke-width:2;
+}
+
+.chapa b{
+  display:none;
+}
+
+.chapa span{
+  font:700 .78rem "Share Tech Mono",monospace;
+  letter-spacing:3px;
+  color:#d9dde3;
+}
+
+/* ===== BARRA DE PRESETS Y BANCO FOOTSWITCH (A, B, C, D) ===== */
+.banco-presets{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:8px;
+  background:#111317;
+  border:1px solid #ffffff1c;
+}
+.banco-slots{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.slot-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:66px;
+  padding:6px 10px;
+  border-radius:6px;
+  border:2px solid #4b5059;
+  background:linear-gradient(180deg,#252830,#14161a);
+  color:#e5e8ee;
+  cursor:pointer;
+  transition:all .14s ease;
+}
+.slot-btn strong{
+  font-size:.95rem;
+  letter-spacing:1.5px;
+}
+.slot-btn span{
+  font:400 .66rem "Share Tech Mono",monospace;
+  color:#9aa3b2;
+  max-width:96px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.slot-btn.ocupado{
+  border-color:#9da3ae;
+}
+.slot-btn.activo{
+  border-color:#ff4b3e;
+  background:linear-gradient(180deg,#3a1d1c,#1d1212);
+  color:#fff;
+  box-shadow:0 0 12px #ff2e2255;
+}
+.banco-acciones{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.banco-acciones select,.banco-acciones button{
+  padding:7px 11px;
+  border-radius:6px;
+  border:1px solid #6b7280;
+  background:#1b1e24;
+  color:#fff;
+  font-size:.82rem;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.banco-acciones button:hover,.banco-acciones select:hover{
+  border-color:#fff;
+}
+.banco-acciones .btn-guardar{
+  border-color:#e5a000;
+  color:#ffd875;
+}
+.banco-acciones .btn-limpiar{
+  border-color:#b91c1c;
+  color:#fca5a5;
+}
+.tablero-vacio{
+  width:100%;
+  text-align:center;
+  padding:18px 12px;
+  color:#9aa3b2;
+  font-family:"Share Tech Mono",monospace;
+  font-size:.85rem;
+  letter-spacing:.6px;
+}
+.pedal-controles-extra{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+  width:100%;
+  justify-content:center;
+}
+.pedal-controles-extra button{
+  padding:6px 12px;
+  border-radius:6px;
+  border:1px solid #0008;
+  background:#181a1f;
+  color:#fca5a5;
+  font-size:.78rem;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.pedal-controles-extra button:hover{
+  background:#7f1d1d;
+  color:#fff;
+}
+
+</style>
+</head>
+<body>
+<main>
+<header id="cabezal">
+  <div class="panel-amp">
+    <div class="fila">
+      <div id="piloto"></div>
+      <h1>Eco<em>Sound</em></h1>
+      <button id="tuerca" aria-label="Ajustes" aria-expanded="false">⚙</button>
+    </div>
+    <div class="mandos">
+      <div id="generales" class="perillas"></div>
+      <button id="encender" aria-label="Encender audio">⏻</button>
+    </div>
+    <div class="vu" id="medE" role="meter" aria-label="Nivel de entrada" title="Nivel de entrada"><b></b></div>
+    <div class="vu" id="medS" role="meter" aria-label="Nivel de salida" title="Nivel de salida"><b></b></div>
+    <div class="ajustes" id="ajustes" hidden>
+      <label>Entrada <select id="entrada"></select></label>
+      <label>Cargar plugin (.js de confianza) <input id="archivo" type="file" accept=".js"></label>
+    </div>
+    <div class="banco-presets" aria-label="Banco de presets Footswitch">
+      <div class="banco-slots" id="slotsPreset"></div>
+      <div class="banco-acciones">
+        <select id="selectorEfecto" aria-label="Elegir pedal para agregar">
+          <option value="">+ Agregar pedal…</option>
+        </select>
+        <button type="button" id="btnAgregarPedal">Agregar</button>
+        <button type="button" class="btn-guardar" id="btnGuardarPreset">Guardar en banco</button>
+        <button type="button" class="btn-limpiar" id="btnVaciarTablero">Vaciar</button>
+      </div>
+    </div>
+    <p id="estado" role="status"></p>
+  </div>
+  <div class="rejilla" aria-hidden="true"></div>
+</header>
+
+<div id="tablero"></div>
+<dialog id="zoom" aria-label="Controles del pedal">
+  <div id="caja">
+    <button id="cerrar" aria-label="Cerrar">✕</button>
+    <div id="ficha"></div>
+  </div>
+</dialog>
+</main>
+
+<script>
+let ctx, stream, fuente, entrada, master;
+const pedales = [];
+const $ = id => document.getElementById(id);
+
+function base(ctx){
+  const input = ctx.createGain(), output = ctx.createGain(),
+        dry = ctx.createGain(), wet = ctx.createGain();
+  input.connect(dry); dry.connect(output); wet.connect(output);
+  return {input, output, dry, wet};
+}
+
+const definiciones = [
+{ nombre:"Compresor", color:"#1b76c2",
+  perillas:{umbral:[-50,0,-24], relacion:[1,20,4], ataque:[0.001,0.2,0.01], nivel:[0.5,4,1.5]},
+  crear(ctx){
+    const input=ctx.createGain(), comp=ctx.createDynamicsCompressor(), output=ctx.createGain();
+    comp.knee.value=12; comp.release.value=0.25;
+    input.connect(comp); comp.connect(output);
+    return {input, output, set(k,v){
+      if(k==="umbral") comp.threshold.value=v;
+      if(k==="relacion") comp.ratio.value=v;
+      if(k==="ataque") comp.attack.value=v;
+      if(k==="nivel") output.gain.value=v;
+    }};
+  }},
+{ nombre:"Overdrive", color:"#e5a000",
+  perillas:{drive:[1,20,5], tono:[700,7000,3000], nivel:[0,1,0.6]},
+  crear(ctx){
+    const input=ctx.createGain(), pre=ctx.createGain(), ws=ctx.createWaveShaper(),
+          tono=ctx.createBiquadFilter(), output=ctx.createGain();
+    const curva=new Float32Array(2048);
+    for(let i=0;i<2048;i++){const x=i/1023.5-1; curva[i]=1.5*x-0.5*x*x*x;}
+    ws.curve=curva; ws.oversample="4x"; tono.type="lowpass";
+    input.connect(pre); pre.connect(ws); ws.connect(tono); tono.connect(output);
+    return {input, output, set(k,v){
+      if(k==="drive") pre.gain.value=v;
+      if(k==="tono") tono.frequency.value=v;
+      if(k==="nivel") output.gain.value=v;
+    }};
+  }},
+{ nombre:"Distorsión", color:"#eb5e1a",
+  perillas:{ganancia:[1,100,30], tono:[500,8000,3500], nivel:[0,1,0.4]},
+  crear(ctx){
+    const input=ctx.createGain(), pre=ctx.createGain(), ws=ctx.createWaveShaper(),
+          tono=ctx.createBiquadFilter(), output=ctx.createGain();
+    const curva=new Float32Array(2048);
+    for(let i=0;i<2048;i++) curva[i]=Math.tanh(3*(i/1023.5-1));
+    ws.curve=curva; ws.oversample="4x"; tono.type="lowpass";
+    input.connect(pre); pre.connect(ws); ws.connect(tono); tono.connect(output);
+    return {input, output, set(k,v){
+      if(k==="ganancia") pre.gain.value=v;
+      if(k==="tono") tono.frequency.value=v;
+      if(k==="nivel") output.gain.value=v;
+    }};
+  }},
+{ nombre:"Chorus", color:"#2779e8",
+  perillas:{velocidad:[0.1,5,1.2], profundidad:[0,0.008,0.003], mezcla:[0,1,0.5]},
+  crear(ctx){
+    const b=base(ctx), d=ctx.createDelay(0.05), lfo=ctx.createOscillator(), amp=ctx.createGain();
+    d.delayTime.value=0.02; lfo.connect(amp); amp.connect(d.delayTime); lfo.start();
+    b.input.connect(d); d.connect(b.wet);
+    return {input:b.input, output:b.output, set(k,v){
+      if(k==="velocidad") lfo.frequency.value=v;
+      if(k==="profundidad") amp.gain.value=v;
+      if(k==="mezcla") b.wet.gain.value=v;
+    }};
+  }},
+{ nombre:"Delay", color:"#d6dbe3",
+  perillas:{tiempo:[0.05,1,0.35], repeticiones:[0,0.85,0.35], mezcla:[0,1,0.4]},
+  crear(ctx){
+    const b=base(ctx), d=ctx.createDelay(1), fb=ctx.createGain();
+    b.input.connect(d); d.connect(fb); fb.connect(d); d.connect(b.wet);
+    return {input:b.input, output:b.output, set(k,v){
+      if(k==="tiempo") d.delayTime.value=v;
+      if(k==="repeticiones") fb.gain.value=v;
+      if(k==="mezcla") b.wet.gain.value=v;
+    }};
+  }},
+{ nombre:"Reverb", color:"#6c7584",
+  perillas:{duracion:[0.3,5,1.8], mezcla:[0,1,0.3]},
+  crear(ctx){
+    const b=base(ctx), conv=ctx.createConvolver();
+    b.input.connect(conv); conv.connect(b.wet);
+    return {input:b.input, output:b.output, set(k,v){
+      if(k==="mezcla") b.wet.gain.value=v;
+      if(k==="duracion"){
+        const n=Math.floor(ctx.sampleRate*v), ir=ctx.createBuffer(2,n,ctx.sampleRate);
+        for(let c=0;c<2;c++){
+          const x=ir.getChannelData(c);
+          for(let i=0;i<n;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+        }
+        conv.buffer=ir;
+      }
+    }};
+  }}
+];
+
+window.registrarPlugin = def => {
+  const p={def, activo:false, fx:null, valores:{}};
+  for(const k in def.perillas) p.valores[k]=def.perillas[k][2];
+  pedales.push(p);
+  if(ctx) preparar(p);
+  dibujar(); conectar();
+};
+
+function preparar(p){
+  p.fx=p.def.crear(ctx);
+  for(const k in p.valores) p.fx.set(k,p.valores[k]);
+}
+
+function conectar(){
+  if(!entrada) return;
+  entrada.disconnect(); entrada.connect(medidores[0].a);
+  pedales.forEach(p=>p.fx && p.fx.output.disconnect());
+  let anterior=entrada;
+  for(const p of pedales) if(p.activo && p.fx){
+    anterior.connect(p.fx.input); anterior=p.fx.output;
+  }
+  anterior.connect(master);
+}
+
+function unidad(k,max){
+  const igual=(u,dec)=>({u, ver:v=>v.toFixed(dec), leer:n=>n});
+  if(["ganancia","drive","nivel","volumen"].includes(k))
+    return {u:"dB", ver:v=>v>0?(20*Math.log10(v)).toFixed(1):"-∞", leer:(n,t)=>t.includes("∞")?0:Math.pow(10,n/20)};
+  if(k==="umbral") return igual("dB",0);
+  if(k==="relacion") return {u:":1", ver:v=>v.toFixed(1), leer:n=>n};
+  if(k==="tono") return igual("Hz",0);
+  if(k==="velocidad") return igual("Hz",1);
+  if(["tiempo","ataque"].includes(k)) return {u:"ms", ver:v=>(v*1000).toFixed(0), leer:n=>n/1000};
+  if(k==="duracion") return igual("s",1);
+  return {u:"%", ver:v=>(v/max*100).toFixed(0), leer:n=>n/100*max};
+}
+
+function perilla(p,k,min,max){
+  const crear=(tag,clase)=>{const e=document.createElement(tag); e.className=clase||""; return e};
+  const c=crear("div","control"), nombre=crear("div"), dial=crear("div","dial"), knob=crear("div","perilla"),
+        celda=crear("label","celda"), num=crear("input"), uni=crear("span"), m=unidad(k,max);
+  nombre.textContent=k; uni.textContent=m.u;
+  num.type="text"; num.inputMode="text"; num.ariaLabel=k+" en "+m.u;
+  knob.tabIndex=0; knob.setAttribute("role","slider"); knob.ariaLabel=k;
+  knob.ariaValueMin=min; knob.ariaValueMax=max;
+  const mostrar=()=>{
+    const v=p.valores[k];
+    knob.style.setProperty("--a",((v-min)/(max-min)*270-135)+"deg");
+    knob.ariaValueNow=v; knob.ariaValueText=m.ver(v)+" "+m.u; num.value=m.ver(v);
+  };
+  const poner=v=>{
+    p.valores[k]=Math.min(max,Math.max(min,v)); p.fx && p.fx.set(k,p.valores[k]); mostrar();
+  };
+  let y0, v0;
+  knob.onpointerdown=e=>{y0=e.clientY; v0=p.valores[k]; knob.setPointerCapture(e.pointerId)};
+  knob.onpointermove=e=>{if(knob.hasPointerCapture(e.pointerId)) poner(v0+(y0-e.clientY)/150*(max-min))};
+  knob.onkeydown=e=>{
+    const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+    if(d){e.preventDefault(); poner(p.valores[k]+d*(max-min)/50)}
+  };
+  num.onchange=()=>{
+    const v=m.leer(parseFloat(num.value.replace(",",".")),num.value);
+    Number.isFinite(v)?poner(v):mostrar();
+  };
+  mostrar();
+  dial.append(knob); celda.append(num,uni); c.append(nombre,dial,celda); return c;
+}
+
+let medidores=[];
+function crearMedidores(){
+  medidores=["medE","medS"].map(id=>{
+    const a=ctx.createAnalyser(); a.fftSize=2048;
+    return {a, id, datos:new Float32Array(2048)};
+  });
+  const medir=()=>{
+    for(const m of medidores){
+      m.a.getFloatTimeDomainData(m.datos);
+      let pico=0; for(const x of m.datos) pico=Math.max(pico,Math.abs(x));
+      const db=pico>0?20*Math.log10(pico):-Infinity, el=$(m.id);
+      el.firstChild.style.width=(100-Math.max(0,Math.min(100,(db+60)/60*100)))+"%";
+      el.classList.toggle("satura",db>=-0.5);
+    }
+    requestAnimationFrame(medir);
+  };
+  medir();
+}
+
+const modelos={
+  "Compresor":["CS-3","M0 18 L18 5 L30 12 L42 12 L54 12 L66 12 L78 12 L90 12 L102 12 L120 12"],
+  "Overdrive":["OD-1","M0 12 Q15 -4 30 12 T60 12 T90 12 T120 12"],
+  "Distorsión":["DS-1","M0 20 L8 4 H24 L36 20 H52 L64 4 H80 L92 20 H108 L120 4"],
+  "Chorus":["CH-1","M0 9 Q15 -3 30 9 T60 9 T90 9 T120 9 M0 16 Q20 4 40 16 T80 16 T120 16"],
+  "Delay":["DD-3","M6 2 V22 M36 5 V19 M66 8 V16 M96 10 V14"],
+  "Reverb":["RV-6","M60 10 V14 M48 7 Q42 12 48 17 M72 7 Q78 12 72 17 M34 3 Q24 12 34 21 M86 3 Q96 12 86 21"],
+  "Trémolo":["TR-2","M0 12 L10 9 L20 15 L30 4 L40 20 L50 2 L60 22 L70 4 L80 20 L90 9 L100 15 L110 12 H120"]
+};
+
+let abierto=null;
+$("cerrar").onclick=()=>$("zoom").close();
+$("zoom").onclick=e=>{if(e.target===$("zoom")) $("zoom").close()};
+$("zoom").onclose=()=>{abierto=null};
+
+function dibujar(){
+  const fichas=pedales.map((p,i)=>{
+    const el=document.createElement("section");
+    el.className="pedal"; el.style.setProperty("--c",p.def.color||"#475569");
+    const h=document.createElement("h2"); h.textContent=(i+1)+". "+p.def.nombre; el.append(h);
+    const [modelo,onda]=modelos[p.def.nombre]||["FX-1","M0 12 H120"];
+    const chapa=document.createElement("div"); chapa.className="chapa";
+    chapa.innerHTML='<svg viewBox="0 0 120 24" aria-hidden="true"><path d="'+onda+'"/></svg><b>EcoSound</b><span></span>';
+    chapa.querySelector("span").textContent=modelo;
+    const led=document.createElement("div"); led.className="led"; el.prepend(led);
+    el.classList.toggle("on",p.activo);
+    const zona=document.createElement("div"); zona.className="perillas";
+    for(const [k,[min,max]] of Object.entries(p.def.perillas)) zona.append(perilla(p,k,min,max));
+    el.append(zona);
+    const pie=document.createElement("div"); pie.className="pie";
+    const boton=(texto,accion)=>{
+      const b=document.createElement("button"); b.textContent=texto; b.onclick=accion; pie.append(b); return b;
+    };
+    const mover=d=>{
+      const j=i+d; if(j<0||j>=pedales.length) return;
+      [pedales[i],pedales[j]]=[pedales[j],pedales[i]]; dibujar(); conectar();
+    };
+    boton("◀",()=>mover(-1)).ariaLabel="Mover antes";
+    const sw=boton("",()=>{p.activo=!p.activo; dibujar(); conectar()});
+    sw.className="sw"; sw.ariaLabel="Encender o apagar "+p.def.nombre; sw.setAttribute("aria-pressed",p.activo);
+    boton("▶",()=>mover(1)).ariaLabel="Mover después";
+    const extra = document.createElement("div");
+    extra.className = "pedal-controles-extra";
+    const btnQuitar = document.createElement("button");
+    btnQuitar.type = "button";
+    btnQuitar.textContent = "Quitar de la cadena";
+    btnQuitar.onclick = () => quitarPedal(i);
+    extra.append(btnQuitar);
+    el.append(pie,extra,chapa); return el;
+  });
+  const texto=(t,clase)=>{const e=document.createElement("span"); e.textContent=t; e.className=clase||""; return e};
+  const minis=pedales.map((p,i)=>{
+    const b=document.createElement("button");
+    b.className="mini"+(p.activo?" on":""); b.style.setProperty("--c",p.def.color||"#475569");
+    const modelo=(modelos[p.def.nombre]||["FX-1"])[0];
+    b.ariaLabel=p.def.nombre+(p.activo?", encendido":", apagado")+". Abrir controles";
+    b.append(texto("","led"), texto(p.def.nombre), texto(modelo,"modelo"), texto("","pisante"));
+    b.onclick=()=>{abierto=p; dibujar(); $("zoom").showModal()};
+    return b;
+  });
+  if(pedales.length === 0){
+    const vacio = document.createElement("div");
+    vacio.className = "tablero-vacio";
+    vacio.textContent = "Tablero vacío — elegí un pedal arriba para incorporarlo o cargá un banco FOOT A–D.";
+    $("tablero").replaceChildren(texto("INPUT","punta"), vacio, texto("OUTPUT","punta"));
+  }else{
+    $("tablero").replaceChildren(texto("INPUT","punta"),
+      ...minis.flatMap(m=>[document.createElement("i"),m]),
+      document.createElement("i"), texto("OUTPUT","punta"));
+  }
+  const i=pedales.indexOf(abierto);
+  $("ficha").replaceChildren(...(i<0?[]:[fichas[i]]));
+}
+
+async function abrirEntrada(id){
+  stream && stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({audio:{
+    deviceId:id?{exact:id}:undefined,
+    echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  fuente && fuente.disconnect();
+  fuente=ctx.createMediaStreamSource(stream);
+  fuente.connect(entrada);
+}
+
+$("encender").onclick=async()=>{
+  try{
+    if(!ctx){
+      ctx=new AudioContext({latencyHint:"interactive"});
+      entrada=ctx.createGain(); entrada.channelCount=1; entrada.channelCountMode="explicit";
+      entrada.gain.value=panel.valores["ganancia"]; master=ctx.createGain(); master.gain.value=panel.valores["volumen"]; master.connect(ctx.destination);
+      crearMedidores(); master.connect(medidores[1].a);
+      pedales.forEach(preparar); conectar();
+    }
+    await ctx.resume();
+    await abrirEntrada($("entrada").value);
+    const lista=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput");
+    const actual=stream.getAudioTracks()[0].getSettings().deviceId;
+    $("entrada").replaceChildren(...lista.map(d=>new Option(d.label||"Entrada",d.deviceId,false,d.deviceId===actual)));
+    $("cabezal").classList.add("vivo"); $("estado").textContent="";
+  }catch(e){
+    $("estado").textContent="No se pudo abrir el audio. Permití el micrófono y abrí la página con https (GitHub Pages). Detalle: "+e.message;
+  }
+};
+$("entrada").onchange=e=>ctx && abrirEntrada(e.target.value).catch(err=>$("estado").textContent="No se pudo usar esa entrada: "+err.message);
+const panel={valores:{ganancia:1, volumen:0.5}, fx:{set(k,v){
+  const nodo=k==="volumen"?master:entrada;
+  if(nodo) nodo.gain.value=v;
+}}};
+$("generales").append(perilla(panel,"ganancia",0,3), perilla(panel,"volumen",0,1));
+$("archivo").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const s=document.createElement("script"); s.src=URL.createObjectURL(f);
+  document.body.append(s); e.target.value="";
+};
+
+$("tuerca").onclick=()=>{
+  $("ajustes").hidden=!$("ajustes").hidden;
+  $("tuerca").setAttribute("aria-expanded",!$("ajustes").hidden);
+};
+const STORAGE_KEY = "ecosound_bancos_v1";
+const BANCOS = ["A", "B", "C", "D"];
+let bancoActual = "A";
+
+const presetsFabrica = {
+  A: { nombre: "Vacío", pedales: [] },
+  B: { nombre: "Vacío", pedales: [] },
+  C: { nombre: "Vacío", pedales: [] },
+  D: { nombre: "Vacío", pedales: [] }
+};
+
+function cargarBancos(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(presetsFabrica));
+    const parsed = JSON.parse(raw);
+    const out = {};
+    for(const k of BANCOS){
+      out[k] = parsed[k] || { nombre: "Vacío", pedales: [] };
+    }
+    return out;
+  }catch(_){
+    return JSON.parse(JSON.stringify(presetsFabrica));
+  }
+}
+
+let bancos = cargarBancos();
+
+function guardarBancosStorage(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(bancos)); }catch(_){}
+}
+
+function poblarSelectorEfectos(){
+  const sel = $("selectorEfecto");
+  sel.innerHTML = '<option value="">+ Agregar pedal…</option>';
+  for(const def of definiciones){
+    const opt = document.createElement("option");
+    opt.value = def.nombre;
+    opt.textContent = def.nombre;
+    sel.append(opt);
+  }
+}
+
+function agregarPedalPorNombre(nombre, opts = {}){
+  const def = definiciones.find(d => d.nombre === nombre);
+  if(!def) return null;
+  const valores = {};
+  for(const k in def.perillas){
+    valores[k] = (opts.valores && opts.valores[k] !== undefined) ? opts.valores[k] : def.perillas[k][2];
+  }
+  const p = { def, activo: Boolean(opts.activo), fx: null, valores };
+  pedales.push(p);
+  if(ctx) preparar(p);
+  return p;
+}
+
+function quitarPedal(idx){
+  if(idx < 0 || idx >= pedales.length) return;
+  const quitado = pedales[idx];
+  if(quitado && quitado.fx && quitado.fx.output){
+    try{ quitado.fx.output.disconnect(); }catch(_){}
+  }
+  pedales.splice(idx, 1);
+  if(abierto === quitado){
+    abierto = null;
+    if($("zoom").open) $("zoom").close();
+  }
+  dibujar();
+  conectar();
+}
+
+function aplicarBanco(letra){
+  bancoActual = letra;
+  const data = bancos[letra] || { pedales: [] };
+  pedales.forEach(p => { if(p.fx && p.fx.output){ try{ p.fx.output.disconnect(); }catch(_){} } });
+  pedales.length = 0;
+  abierto = null;
+  if($("zoom").open) $("zoom").close();
+  for(const item of (data.pedales || [])){
+    agregarPedalPorNombre(item.nombre, item);
+  }
+  dibujar();
+  conectar();
+  renderSlots();
+}
+
+function guardarEnBancoActual(){
+  const activos = pedales.filter(p => p.activo).map(p => p.def.nombre);
+  const nombreCorto = pedales.length === 0
+    ? "Vacío"
+    : (activos.length ? activos.slice(0,2).join("+") : pedales.length + " pedales");
+  bancos[bancoActual] = {
+    nombre: nombreCorto,
+    pedales: pedales.map(p => ({
+      nombre: p.def.nombre,
+      activo: p.activo,
+      valores: { ...p.valores }
+    }))
+  };
+  guardarBancosStorage();
+  renderSlots();
+  $("estado").textContent = "Preset guardado en FOOT " + bancoActual + ".";
+}
+
+function renderSlots(){
+  const cont = $("slotsPreset");
+  cont.innerHTML = "";
+  for(const letra of BANCOS){
+    const b = bancos[letra] || { nombre: "Vacío", pedales: [] };
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "slot-btn" + (b.pedales && b.pedales.length ? " ocupado" : "") + (bancoActual === letra ? " activo" : "");
+    btn.setAttribute("aria-pressed", bancoActual === letra);
+    btn.innerHTML = "<strong>FOOT " + letra + "</strong><span>" + (b.pedales.length ? b.nombre : "Vacío") + "</span>";
+    btn.onclick = () => {
+      aplicarBanco(letra);
+      $("estado").textContent = "";
+    };
+    cont.append(btn);
+  }
+}
+
+window.registrarPlugin = def => {
+  if(!definiciones.some(d => d.nombre === def.nombre)){
+    definiciones.push(def);
+  }
+  poblarSelectorEfectos();
+  renderSlots();
+};
+
+poblarSelectorEfectos();
+$("btnAgregarPedal").onclick = () => {
+  const val = $("selectorEfecto").value;
+  if(!val) return;
+  const p = agregarPedalPorNombre(val, { activo: true });
+  dibujar();
+  conectar();
+  if(p){ abierto = p; dibujar(); $("zoom").showModal(); }
+  $("selectorEfecto").value = "";
+};
+$("btnGuardarPreset").onclick = guardarEnBancoActual;
+$("btnVaciarTablero").onclick = () => {
+  pedales.forEach(p => { if(p.fx && p.fx.output){ try{ p.fx.output.disconnect(); }catch(_){} } });
+  pedales.length = 0;
+  abierto = null;
+  if($("zoom").open) $("zoom").close();
+  dibujar();
+  conectar();
+  $("estado").textContent = "Tablero vaciado.";
+};
+renderSlots();
+dibujar();
+</script>
+</body>
+</html>
